@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FenBig Audit — Is your shop losing calls?</title>
+<meta name="description" content="Free 60-second check: score, 3 biggest gaps, ready-to-use fixes. No signup.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23065f46'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800'>F</text></svg>">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--green:#065f46;--green2:#0b8a5f;--ink:#10201a;--mut:#5b6b64;--line:#dfe8e3;--bg:#f4f8f6;--red:#c2410c;--amber:#b45309;--blue:#0070ba}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 120px}
+header{display:flex;align-items:center;gap:10px;padding:18px 2px 6px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px}
+.brand{font-weight:800;font-size:19px}.brand small{display:block;font-weight:600;color:var(--mut);font-size:12px}
+.pill{margin-left:auto;background:#dcfce7;color:var(--green);font-weight:700;font-size:12px;padding:6px 10px;border-radius:999px}
+h1{font-size:34px;line-height:1.08;letter-spacing:-.02em;margin:18px 0 10px}
+.sub{font-size:17px;line-height:1.45;color:var(--mut);margin:0 0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 8px 24px rgba(16,32,26,.05)}
+.step{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--green2);margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{appearance:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:12px 16px;font-size:16px;font-weight:650;cursor:pointer;min-height:48px}
+.chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+input{width:100%;font-size:18px;padding:16px;border:1.5px solid #cbd8d1;border-radius:14px;outline:none}
+input:focus{border-color:var(--green2);box-shadow:0 0 0 4px #bbf7d0}
+.hint{color:var(--mut);font-size:14px;line-height:1.4;margin:9px 2px 0}
+.examples{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.example{border:1px dashed #a7c4b5;background:#f0fdf4;border-radius:14px;padding:13px;text-align:left;cursor:pointer;font-size:15px;line-height:1.35}
+.example b{display:block;font-size:16px}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+summary{font-weight:700;cursor:pointer;padding:6px 0}
+details label{display:block;font-weight:650;margin:16px 0 8px}
+details input{font-size:16px;padding:13px}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));backdrop-filter:blur(8px)}
+.sticky-in{max-width:640px;margin:0 auto}
+button.primary,a.cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border:0;border-radius:16px;background:var(--green);color:#fff;font-size:18px;font-weight:800;cursor:pointer;text-decoration:none;text-align:center;padding:14px}
+button.primary:disabled{opacity:.55}
+.free{text-align:center;color:var(--mut);font-size:13px;margin:7px 0 0}
+.textalt{text-align:center;margin:16px 0;color:var(--mut);font-size:15px}
+.textalt a{color:var(--green);font-weight:800}
+#result{display:none}
+.scorewrap{display:flex;gap:18px;align-items:center}
+.ring{--p:0;width:118px;height:118px;flex:0 0 118px;border-radius:50%;background:conic-gradient(var(--green2) calc(var(--p)*1%),#e5eee9 0);display:grid;place-items:center}
+.ring-in{width:94px;height:94px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center}
+.score{font-size:34px;font-weight:850;line-height:1}.score small{font-size:14px;color:var(--mut)}
+.band{font-size:23px;font-weight:800;line-height:1.15}.prov{color:var(--amber);font-weight:650;margin-top:7px;line-height:1.4}
+h2{font-size:21px;margin:2px 0 14px}
+.gap{border-left:5px solid var(--red);background:#fff7ed;border-radius:0 14px 14px 0;padding:13px 14px;margin:11px 0}
+.gap b{font-size:16px}.gap p{margin:5px 0;color:#43534c;line-height:1.45}
+.check{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #edf2ef}
+.check:last-child{border:0}.check .n{flex:1}.check .s{font-weight:800;white-space:nowrap}.check p{margin:4px 0 0;color:var(--mut);font-size:14px;line-height:1.4}
+.wait{color:var(--amber)}
+a.paypal{background:var(--blue);margin-top:10px}
+button.secondary{background:#e8f4ef;color:var(--green);border:1.5px solid var(--green);margin-top:10px}
+.note{color:var(--mut);font-size:14px;line-height:1.45}
+.err{color:#b91c1c;font-weight:700;min-height:20px}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;color:var(--mut);font-size:13px;margin:14px 0}
+.trust b{display:block;color:var(--ink);font-size:15px}
+@media(max-width:420px){h1{font-size:31px}.examples{grid-template-columns:1fr}.scorewrap{gap:14px}.ring{width:104px;height:104px;flex-basis:104px}.ring-in{width:82px;height:82px}}
+</style></head><body>
+<div class="wrap">
+<header><div class="logo">F</div><div class="brand">FenBig Audit<small>audit.fenbig.com</small></div><div class="pill">FREE CHECK</div></header>
+<h1>Is your shop losing calls?</h1>
+<p class="sub">One tap. We check 10 things customers use to book — then show your score, 3 biggest gaps, and fixes you can use today.</p>
+<div class="trust"><div><b>60 sec</b>no signup</div><div><b>10 checks</b>real data</div><div><b>No guessing</b>waiting = waiting</div></div>
+
+<form id="audit-form">
+<section class="card"><p class="step">1 · Tap your shop type</p>
+<div class="chips" id="trade-chips" role="group" aria-label="Type of shop">
+<button type="button" class="chip" data-trade="nail" aria-pressed="true">💅 Nail salon</button>
+<button type="button" class="chip" data-trade="hvac" aria-pressed="false">❄️ HVAC</button>
+<button type="button" class="chip" data-trade="plumbing" aria-pressed="false">🔧 Plumbing</button>
+<button type="button" class="chip" data-trade="dental" aria-pressed="false">🦷 Dental</button>
+<button type="button" class="chip" data-trade="other" aria-pressed="false">🏪 Other</button>
+</div></section>
+
+<section class="card"><p class="step">2 · Paste website — or just shop name</p>
+<input id="shop" autocomplete="off" autocapitalize="words" placeholder="yourshop.com  or  Hello Nails 128" aria-label="Website or shop name">
+<p class="hint" id="detect">No website? Type only the shop name. That is enough.</p>
+<div class="examples">
+<button type="button" class="example" id="ex-nails"><b>▶ Try: Hello Nails 128</b>Real salon, no website</button>
+<button type="button" class="example" id="ex-clips"><b>▶ Try: greatclips.com</b>Shop with a website</button>
+</div>
+<details><summary>Add details only if you want (optional)</summary>
+<label>Shop phone</label><input id="phone" inputmode="tel" placeholder="(212) 995-2288">
+<label>Google listing link</label><input id="gbpUrl" inputmode="url" placeholder="Paste Google listing link">
+<label>Calls unanswered each week?</label>
+<div class="chips" data-group="missedCalls">
+<button type="button" class="chip" data-value="none" aria-pressed="false">Almost none</button>
+<button type="button" class="chip" data-value="few" aria-pressed="false">A few</button>
+<button type="button" class="chip" data-value="many" aria-pressed="false">Many</button>
+<button type="button" class="chip" data-value="unknown" aria-pressed="false">Don't know</button></div>
+<label>Booking after hours?</label>
+<div class="chips" data-group="afterHours">
+<button type="button" class="chip" data-value="online" aria-pressed="false">Online</button>
+<button type="button" class="chip" data-value="voicemail" aria-pressed="false">Voicemail</button>
+<button type="button" class="chip" data-value="nothing" aria-pressed="false">Can't book</button></div>
+</details>
+<p class="err" id="err"></p>
+</section>
+<p class="textalt">Prefer texting? <a href="sms:+19496957943?&body=AUDIT%20">Text AUDIT + shop name to +1 (949) 695-7943</a></p>
+</form>
+
+<div id="result">
+<section class="card"><div class="scorewrap"><div class="ring" id="ring"><div class="ring-in"><div class="score"><span id="score">–</span><small>/100</small></div></div></div>
+<div><div class="band" id="band"></div><div class="prov" id="prov"></div></div></div></section>
+<section class="card"><h2>Your 3 biggest gaps</h2><div id="gaps"></div></section>
+<section class="card"><h2>All 10 checks</h2><div id="checks"></div></section>
+<section class="card"><h2>Fix it this week</h2>
+<button class="primary secondary" id="download" type="button">Download my fix file</button>
+<div id="unlock-row" style="display:none;margin-top:10px"><input id="unlock-code" placeholder="Unlock code from your payment email" aria-label="Unlock code" style="width:100%;padding:14px;border:1px solid #c9d4de;border-radius:12px;font-size:16px"><button class="primary secondary" id="unlock" type="button" style="margin-top:8px">Unlock full fix file</button><p class="note" id="unlock-note"></p></div>
+<a class="cta secondary" id="report-link" href="/report" style="margin-top:10px">Open shareable report</a>
+<div id="paypal-slot"></div><p class="note" id="paypal-note"></p>
+<a class="cta" href="https://fenbig.com" target="_blank" rel="noopener">Get a free trial number</a>
+</section></div>
+</div>
+<div class="sticky"><div class="sticky-in"><button class="primary" id="run" form="audit-form" type="submit">Check my shop — free</button><p class="free">Full fix pack $12 · first check free · no card</p></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let trade='nail'; const answers={};
+$('trade-chips').addEventListener('click',e=>{const b=e.target.closest('[data-trade]');if(!b)return;trade=b.dataset.trade;document.querySelectorAll('[data-trade]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+document.querySelectorAll('[data-group]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('[data-value]');if(!b)return;const on=b.getAttribute('aria-pressed')==='true';g.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));if(!on){b.setAttribute('aria-pressed','true');answers[g.dataset.group]=b.dataset.value}else delete answers[g.dataset.group];}));
+function parseShop(v){v=v.trim();const isUrl=/^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(v)&&!/\s/.test(v);
+ if(isUrl){const host=v.replace(/^https?:\/\//i,'').replace(/^www\./i,'').split('/')[0];const name=host.split('.')[0].replace(/[-_]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());return{shopName:name,website:v,kind:'website'}}
+ return{shopName:v,website:'',kind:'name'}}
+$('shop').addEventListener('input',()=>{const v=$('shop').value.trim();$('detect').textContent=!v?'No website? Type only the shop name. That is enough.':parseShop(v).kind==='website'?'✓ Website detected — we will check it live.':'✓ Shop name only — audit still works, no website needed.';});
+function example(tradeVal,value){trade=tradeVal;document.querySelectorAll('[data-trade]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.trade===tradeVal));$('shop').value=value;$('shop').dispatchEvent(new Event('input'));$('audit-form').requestSubmit();}
+$('ex-nails').onclick=()=>example('nail','Hello Nails 128');
+$('ex-clips').onclick=()=>example('other','greatclips.com');
+async function renderPaypal(){let cfg={priceUsd:12,paypalConfigured:false};try{cfg=await(await fetch('/api/config')).json()}catch(e){}
+ if(cfg.paypalConfigured&&cfg.paypalUrl){const p=Number(cfg.priceUsd).toFixed(2);$('paypal-slot').innerHTML=`<a class="cta paypal" href="${esc(cfg.paypalUrl)}" target="_blank" rel="noopener">Get full fix pack — $${p} via PayPal${cfg.testPrice?' (test price)':''}</a>`;$('paypal-note').textContent=cfg.testPrice?`Shipmas test price $${p} — regular $${Number(cfg.regularPriceUsd||12).toFixed(2)} after the event.`:'One-time payment via PayPal.'}
+ else{$('paypal-slot').innerHTML='';$('paypal-note').textContent='Your free report and fix file are ready now.'}}
+let lastFix='',lastShop='shop',lastPayload=null,lastLocked=false;
+function saveFix(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lastFix],{type:'text/plain'}));a.download=lastShop.replace(/\W+/g,'-').toLowerCase()+'-fix-file.txt';a.click()}
+$('audit-form').addEventListener('submit',async e=>{e.preventDefault();const parsed=parseShop($('shop').value);
+ if(!parsed.shopName){$('err').textContent='Tap an example above, or type your shop name / website.';$('shop').focus();return}
+ $('err').textContent='';$('run').disabled=true;$('run').textContent='Checking your shop…';
+ const payload={shopName:parsed.shopName,trade,website:parsed.website,phone:$('phone').value.trim(),gbpUrl:$('gbpUrl').value.trim(),owner:{missedCalls:answers.missedCalls,afterHours:answers.afterHours}};
+ try{const r=await fetch('/api/audit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw new Error(d.error||'Audit failed');
+ lastFix=d.fixFile;lastShop=d.shopName||'shop';lastPayload=payload;lastLocked=Boolean(d.fixFileLocked);$('unlock-row').style.display=lastLocked?'block':'none';$('download').textContent=lastLocked?'Download free preview':'Download my fix file';$('score').textContent=d.score;$('ring').style.setProperty('--p',d.score);$('band').textContent=d.band;
+ $('prov').textContent=d.provisional?`Provisional — ${d.pendingCount} check(s) still waiting for your answers.`:'Complete score.';
+ $('gaps').innerHTML=d.gaps.map(g=>`<div class="gap"><b>${esc(g.name)} — ${g.score}/10</b><p>${esc(g.evidence)}</p><p><strong>Fix:</strong> ${esc(g.fix)}</p></div>`).join('');
+ $('checks').innerHTML=d.checks.map(c=>`<div class="check"><div class="n"><b>${esc(c.name)}</b><p>${esc(c.evidence)}</p></div><div class="s ${c.score===null?'wait':''}">${c.score===null?'waiting':c.score+'/10'}</div></div>`).join('');
+ if(d.reportPath)$('report-link').href=d.reportPath;renderPaypal();$('result').style.display='block';$('result').scrollIntoView({behavior:'smooth'});
+ }catch(err){$('err').textContent='Something went wrong: '+err.message}finally{$('run').disabled=false;$('run').textContent='Check my shop — free'}});
+$('download').onclick=saveFix;
+$('unlock').onclick=async()=>{try{const r=await fetch('/api/fix-file',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...lastPayload,unlockCode:$('unlock-code').value.trim()})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Unlock failed');lastFix=d.fixFile;lastLocked=false;$('unlock-row').style.display='none';$('download').textContent='Download my fix file';saveFix()}catch(e){$('unlock-note').textContent=e.message}};
+</script></body></html>

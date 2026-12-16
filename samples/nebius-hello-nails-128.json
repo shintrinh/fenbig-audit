@@ -1,0 +1,53 @@
+{
+  "capturedAt": "2026-12-16T03:49:00Z",
+  "endpoint": "POST https://audit.fenbig.com/api/audit",
+  "request": {
+    "shopName": "Hello Nails 128",
+    "trade": "nail"
+  },
+  "health": {
+    "linqConfigured": true,
+    "leadsConfigured": true,
+    "paywallMode": "demo",
+    "nebiusConfigured": true
+  },
+  "audit": {
+    "shopName": "Hello Nails 128",
+    "trade": "nail",
+    "score": 3,
+    "band": "Not ready yet",
+    "provisional": true,
+    "measuredCount": 6,
+    "pendingCount": 4,
+    "generatedAt": "2026-12-16T03:49:06.779Z"
+  },
+  "gaps": [
+    {
+      "id": 1,
+      "name": "Online booking",
+      "score": 0,
+      "evidence": "No website — customers cannot book online at all.",
+      "fix": "Add online booking (even a simple form or a Booksy/Square link) so customers can book after hours."
+    },
+    {
+      "id": 3,
+      "name": "Opening hours clear",
+      "score": 0,
+      "evidence": "No website — hours only exist on listings the shop may not control.",
+      "fix": "Publish hours on your own page and keep them in sync with your Google listing."
+    },
+    {
+      "id": 4,
+      "name": "Services and prices listed",
+      "score": 0,
+      "evidence": "No website — no service list or prices for customers to check before calling.",
+      "fix": "List services with starting prices; price questions are the #1 reason customers call instead of booking."
+    }
+  ],
+  "explanation": {
+    "source": "nebius",
+    "model": "openai/gpt-oss-120b",
+    "text": "Hi there!  \n\nYour audit shows three big gaps that are likely turning away customers before they even pick up the phone.\n\n**1. No online booking (0/10)**  \nWhen people can’t book a slot after hours, they either go to a competitor or forget altogether. The result is lost appointments you could have filled in the evenings or weekends.  \n**First step:** Add a simple online booking link (e.g., Booksy or Square) on a one‑page site or even a free Google My Business “Book” button.  \n\n**2. Opening hours not clear (0/10)**  \nIf shoppers can’t see when you’re open, they’ll assume you’re closed and move on. That means empty chairs during times you could be working.  \n**First step:** Publish your exact hours on your own web page and sync them with your Google listing so the information is always the same.  \n\n**3. Services and prices not listed (0/10)**  \nWhen customers can’t see what you offer or how much it costs, they call to ask—and many simply give up. Each unanswered call is a missed booking.  \n**First step:** Create a short list of your services with starting prices and put it on the same page as your booking link.\n\nFixing these three items can start bringing those “lost” bookings back right away. Good luck!"
+  },
+  "note": "Live response captured 16/12/2026. Deterministic score/gaps come from engine.js; explanation.source=nebius proves Token Factory was called. No API key or lead ID stored."
+}

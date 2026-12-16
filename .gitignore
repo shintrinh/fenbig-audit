@@ -1,0 +1,13 @@
+# Secrets — never commit real keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.dev.vars
+
+# Local tooling / OS
+node_modules/
+.wrangler/
+.DS_Store
+*.log

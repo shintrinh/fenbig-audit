@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Readiness report — FenBig Audit</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='%230b6e4f'/><text x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>R</text></svg>">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f6f7f9; color: #16202a; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 28px; line-height: 1.15; margin: 12px 0 6px; overflow-wrap: anywhere; }
+  .sub { color: #4a5a68; font-size: 16px; margin: 0 0 20px; }
+  .card { background: #fff; border: 1px solid #e2e8ee; border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+  .score-row { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .score { font-size: 64px; font-weight: 800; line-height: 1; }
+  .band { font-size: 20px; font-weight: 700; }
+  .prov { color: #b26a00; font-size: 14px; margin-top: 4px; }
+  .meta { color: #71808d; font-size: 13px; margin-top: 10px; overflow-wrap: anywhere; }
+  .gap { border-left: 4px solid #d9534f; padding: 10px 14px; margin: 12px 0; background: #fdf3f3; border-radius: 0 10px 10px 0; }
+  .gap b { font-size: 16px; }
+  .gap p { margin: 4px 0; color: #3c4a56; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { padding: 8px 6px; border-bottom: 1px solid #edf1f4; text-align: left; vertical-align: top; }
+  .pending { color: #b26a00; font-weight: 700; white-space: nowrap; }
+  .bar { height: 8px; background: #edf1f4; border-radius: 4px; min-width: 56px; }
+  .bar i { display: block; height: 8px; border-radius: 4px; background: #0b6e4f; }
+  .bar i.low { background: #d9534f; } .bar i.mid { background: #e0a800; }
+  a.cta, button.cta { display: block; width: 100%; text-align: center; padding: 15px; font-size: 17px; font-weight: 700; color: #fff; background: #1450a0; border: 0; border-radius: 12px; text-decoration: none; margin-top: 12px; min-height: 52px; cursor: pointer; }
+  a.paypal { background: #0070ba; }
+  button.paypal-disabled { background: #c9d4de; color: #4a5a68; cursor: not-allowed; }
+  button.secondary { width: 100%; padding: 14px; font-size: 16px; font-weight: 700; color: #0b6e4f; background: #e8f4ef; border: 1px solid #0b6e4f; border-radius: 12px; margin-top: 12px; cursor: pointer; min-height: 52px; }
+  .note { color: #4a5a68; font-size: 14px; }
+  .err { color: #b00020; font-weight: 600; }
+  @media print { body { background: #fff; } .noprint { display: none !important; } .card { border: 0; padding: 8px 0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="sub" style="margin-bottom:0">FenBig Audit · full report</p>
+  <h1 id="shop">Readiness report</h1>
+  <p class="sub" id="status">Checking your shop…</p>
+  <p class="err" id="err"></p>
+
+  <div id="report" style="display:none">
+    <div class="card">
+      <div class="score-row">
+        <div class="score" id="score">–</div>
+        <div>
+          <div class="band" id="band"></div>
+          <div class="prov" id="prov"></div>
+        </div>
+      </div>
+      <p class="meta" id="meta"></p>
+      <p class="note">How to read this: every check below is measured from your live website or your own answers. Checks we could not measure are marked <strong>waiting</strong> and left out of the score — we never guess points.</p>
+    </div>
+
+    <div class="card">
+      <h2>Your 3 biggest gaps</h2>
+      <div id="gaps"></div>
+    </div>
+
+    <div class="card">
+      <h2>All 10 checks</h2>
+      <table><thead><tr><th>Check</th><th>Score</th><th></th><th>What we found</th></tr></thead><tbody id="checks"></tbody></table>
+    </div>
+
+    <div class="card" id="waiting-card" style="display:none">
+      <h2>Waiting on you / Google</h2>
+      <p class="note">These checks are not scored yet. Answer the owner questions or add your Google listing link on the audit form and run it again — the score then becomes final.</p>
+      <ul id="waiting"></ul>
+    </div>
+
+    <div class="card noprint">
+      <h2>Fix it this week</h2>
+      <button class="secondary" id="download">Download my fix file (for my trade)</button>
+      <div id="unlock-row" style="display:none;margin-top:10px"><input id="unlock-code" placeholder="Unlock code from your payment email" aria-label="Unlock code" style="width:100%;padding:12px;border:1px solid #c9d4de;border-radius:10px;font-size:16px"><button class="secondary" id="unlock" style="margin-top:8px">Unlock full fix file</button><p class="note" id="unlock-note"></p></div>
+      <div id="paypal-slot"></div>
+      <p class="note" id="paypal-note"></p>
+      <a class="cta" href="https://fenbig.com" target="_blank" rel="noopener">Get a free trial number that answers for you</a>
+      <button class="secondary" id="print">Print / save this report as PDF</button>
+      <button class="secondary" id="copy-link">Copy link to this report</button>
+      <p class="note" id="copy-note"></p>
+    </div>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const q = new URLSearchParams(location.search);
+const payload = {
+  shopName: q.get('shopName') || '', trade: q.get('trade') || 'other',
+  website: q.get('website') || '', phone: q.get('phone') || '', gbpUrl: q.get('gbpUrl') || '',
+  owner: { missedCalls: q.get('missedCalls') || undefined, afterHours: q.get('afterHours') || undefined },
+};
+let lastFix = '', lastShop = 'shop', lastLocked = false;
+function saveFix() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lastFix], { type: 'text/plain' })); a.download = lastShop.replace(/\W+/g, '-').toLowerCase() + '-fix-file.txt'; a.click(); }
+
+async function renderPaypal() {
+  // Payment link comes from server config only. Until the operator configures the
+  // real $12 PayPal link, this stays a disabled placeholder — no fake link.
+  let cfg = { priceUsd: 12, paypalConfigured: false, paypalUrl: null };
+  try { cfg = await (await fetch('/api/config')).json(); } catch (e) { /* keep placeholder */ }
+  if (cfg.paypalConfigured && cfg.paypalUrl) {
+    const price = Number(cfg.priceUsd).toFixed(2);
+    $('paypal-slot').innerHTML = `<a class="cta paypal" href="${esc(cfg.paypalUrl)}" target="_blank" rel="noopener">Get the full fix pack — $${price} via PayPal${cfg.testPrice ? ' (Shipmas test price)' : ''}</a>`;
+    $('paypal-note').textContent = cfg.testPrice
+      ? `Shipmas test price $${price} — regular price $${Number(cfg.regularPriceUsd || 12).toFixed(2)} after the event. One-time payment via PayPal.`
+      : 'One-time payment via PayPal.';
+  } else {
+    $('paypal-slot').innerHTML = `<button class="cta paypal-disabled" disabled aria-disabled="true">Full fix pack — $${esc(cfg.priceUsd)} via PayPal (link coming soon)</button>`;
+    $('paypal-note').textContent = 'Payment link is being set up. Your free report and fix file above are ready now.';
+  }
+}
+
+(async () => {
+  if (!payload.shopName) {
+    $('status').innerHTML = 'No shop in this link yet. <a href="/">Run the free audit first</a> — it takes a minute.';
+    return;
+  }
+  $('shop').textContent = payload.shopName + ' — readiness report';
+  document.title = payload.shopName + ' — readiness report';
+  try {
+    const r = await fetch('/api/audit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Audit failed');
+    lastFix = d.fixFile; lastShop = d.shopName || 'shop'; lastLocked = Boolean(d.fixFileLocked); $('unlock-row').style.display = lastLocked ? 'block' : 'none'; $('download').textContent = lastLocked ? 'Download free preview' : 'Download my fix file (for my trade)';
+    $('status').textContent = 'Measured just now from your live website and your answers.';
+    $('score').textContent = d.score + '/100';
+    $('band').textContent = d.band;
+    $('prov').textContent = d.provisional
+      ? `Provisional score — ${d.measuredCount}/10 checks measured, ${d.pendingCount} waiting on you / Google (not scored).`
+      : 'Final score — all 10 checks measured.';
+    $('meta').textContent = [d.website ? 'Website: ' + d.website : 'No website provided', d.phone ? 'Phone: ' + d.phone : '', 'Generated: ' + d.generatedAt].filter(Boolean).join(' · ');
+    $('gaps').innerHTML = d.gaps.map((g, i) =>
+      `<div class="gap"><b>${i + 1}. ${esc(g.name)} — ${g.score}/10</b><p>${esc(g.evidence)}</p><p><strong>Fix:</strong> ${esc(g.fix)}</p></div>`).join('');
+    $('checks').innerHTML = d.checks.map((c) => {
+      const bar = c.score === null ? '' : `<div class="bar"><i class="${c.score <= 3 ? 'low' : c.score <= 6 ? 'mid' : ''}" style="width:${c.score * 10}%"></i></div>`;
+      const score = c.score === null ? '<span class="pending">waiting</span>' : c.score + '/10';
+      return `<tr><td>${esc(c.name)}</td><td>${score}</td><td>${bar}</td><td>${esc(c.evidence)}<br><em>Fix: ${esc(c.fix)}</em></td></tr>`;
+    }).join('');
+    const waiting = d.checks.filter((c) => c.score === null);
+    if (waiting.length) {
+      $('waiting-card').style.display = 'block';
+      $('waiting').innerHTML = waiting.map((c) => `<li><strong>${esc(c.name)}:</strong> ${esc(c.evidence)}</li>`).join('');
+    }
+    $('report').style.display = 'block';
+    renderPaypal();
+  } catch (err) {
+    $('status').textContent = '';
+    $('err').textContent = 'Something went wrong: ' + err.message;
+  }
+})();
+
+$('download').addEventListener('click', saveFix);
+$('unlock').addEventListener('click', async () => {
+  try {
+    const r = await fetch('/api/fix-file', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, unlockCode: $('unlock-code').value.trim() }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Unlock failed');
+    lastFix = d.fixFile; lastLocked = false;
+    $('unlock-row').style.display = 'none';
+    $('download').textContent = 'Download my fix file (for my trade)';
+    saveFix();
+  } catch (e) { $('unlock-note').textContent = e.message; }
+});
+$('print').addEventListener('click', () => window.print());
+$('copy-link').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(location.href); $('copy-note').textContent = 'Link copied.'; }
+  catch (e) { $('copy-note').textContent = 'Copy this link from the address bar.'; }
+});
+</script>
+</body>
+</html>
