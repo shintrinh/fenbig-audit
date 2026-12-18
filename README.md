@@ -41,7 +41,7 @@ Workers `fetch` instead).
 
 ```bash
 node server.js            # http://localhost:3210  (PORT env to change)
-npm test                  # audit.test.js + linq.test.js + nebius.test.js
+npm test                  # audit + linq + nebius + luxor test suites
 ```
 
 Routes: `GET /` landing · `GET /report?...` shareable full report (re-runs
@@ -77,6 +77,8 @@ these set; each one switches on one extra surface.
 |---|---|
 | `PAYPAL_AUDIT_LINK` | Real $12 PayPal link on the report page. Empty/invalid/non-paypal.com → disabled "link coming soon" placeholder. Locally an env var; on the Worker a `plain_text` binding of the same name. |
 | `NEBIUS_API_KEY` | Enables Nebius gap explanations (`nebius.js`, below). |
+| `LUXOR_API_KEY` | Enables Luxor Sandbox execution (`luxor.js`, below). Workspace key starting `lx_`. |
+| `LUXOR_AUDIT` | `1` = run a Luxor sandbox check on every audit (Node host). Default off; per-request opt-in with `luxorCheck:true`. |
 | `NEBIUS_MODEL` | Model override; default `openai/gpt-oss-120b`. |
 | `LINQ_API_KEY`, `LINQ_WEBHOOK_SECRET` | Linq iMessage loop credentials (`linq.js`, below). |
 | `PAYWALL_MODE` | `demo` (default, Shipmas: full fix file free) or `paid` (preview free, full file locked). |
@@ -115,6 +117,39 @@ audit returns `explanation.source: "nebius"` with model
 [`samples/nebius-hello-nails-128.json`](samples/nebius-hello-nails-128.json)
 (no key or lead ID stored). Mocked tests: `nebius.test.js`, 7/7.
 
+### Luxor Sandbox
+
+The score is deterministic and never depends on a sandbox. When
+`LUXOR_API_KEY` is set on a Node host, `luxor.js` boots a disposable
+[Luxor Sandbox](https://luxor.ai/docs/sandbox/quickstart) microVM via
+the official `@luxorai/sandbox` SDK and runs the website checks
+(homepage status, `llms.txt`, `robots.txt`) **inside the VM**, returning
+`result.luxor` with the session id, exit code and latency as proof of
+real execution. Without a key, without the SDK, or on any error it
+falls back cleanly and the audit still completes.
+
+Why Node-only: the SDK drives the sandbox data plane (gRPC/HTTP2),
+which Cloudflare Workers cannot run. The Worker only reports
+`luxorConfigured` on `/health` once the `LUXOR_API_KEY` secret is set;
+sandbox execution runs on the Node server or via the proof script.
+
+Proof run (clones this public repo inside the VM and runs the real
+audit engine there):
+
+```bash
+npm install @luxorai/sandbox
+LUXOR_API_KEY=lx_... node luxor-proof.mjs https://www.greatclips.com "Great Clips"
+# writes redacted samples/luxor-proof.json (session id, score, latency; no key)
+```
+
+`samples/luxor-proof.example.json` shows the proof shape — it is a
+template, not evidence. Mocked tests: `luxor.test.js`.
+
+**Status:** code + tests ready 18/12/2026; workspace created and API key
+issued (Shipmas event credits, no card). Real proof capture is one
+command above once the key is placed in the environment — the key is
+never committed, logged, or returned by the API.
+
 ### Linq (iMessage)
 
 `linq.js` is the inbound-first texting loop: the owner texts their shop
@@ -144,10 +179,12 @@ never cold-text. Audit/trial leads are stored in the `LEADS` KV.
 | `config.js` | PayPal config, report link, rate limiter, paywall/unlock helpers |
 | `linq.js` | Linq iMessage reply loop (parse, opt-out, signature, send) |
 | `nebius.js` | Optional Nebius Token Factory gap explanations + fallback |
+| `luxor.js` | Optional Luxor Sandbox website checks inside a disposable VM + fallback |
+| `luxor-proof.mjs` | Proof run: clone repo in a Luxor VM, run the audit engine there, write redacted proof JSON |
 | `server.js` | Local zero-dependency server |
 | `public/index.html`, `public/report.html` | Landing + full report page |
 | `build-worker.js` | Generates `worker/worker.js` from the sources above |
-| `audit.test.js`, `linq.test.js`, `nebius.test.js` | No-network test suites |
+| `audit.test.js`, `linq.test.js`, `nebius.test.js`, `luxor.test.js` | No-network test suites |
 | `samples/` | Real runs: Hello Nails 128, Great Clips, fix-file sample, captured Nebius explanation proof |
 
 ## Verification status (16/12/2026)

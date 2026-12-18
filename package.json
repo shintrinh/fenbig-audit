@@ -1,1 +1,15 @@
-{"description":"AI Readiness Audit for local service shops — text your shop name, get your score and fix list.","engines":{"node":">=20"},"name":"fenbig-audit","private":true,"scripts":{"build:worker":"node build-worker.js","start":"node server.js","test":"node audit.test.js && node linq.test.js && node nebius.test.js"},"version":"0.1.0"}
+{
+  "description": "AI Readiness Audit for local service shops \u2014 text your shop name, get your score and fix list.",
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "fenbig-audit",
+  "private": true,
+  "scripts": {
+    "build:worker": "node build-worker.js",
+    "start": "node server.js",
+    "test": "node audit.test.js && node linq.test.js && node nebius.test.js && node luxor.test.js",
+    "proof:luxor": "node luxor-proof.mjs"
+  },
+  "version": "0.1.0"
+}

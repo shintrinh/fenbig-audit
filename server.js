@@ -7,6 +7,7 @@ const path = require('path');
 const { runAudit } = require('./engine');
 const { fixFile, previewFixFile } = require('./fixes');
 const { explainGaps } = require('./nebius');
+const { luxorConfigured, runLuxorCheck } = require('./luxor');
 const { paypalConfig, reportPath, createRateLimiter, paywallMode, unlockCodeValid } = require('./config');
 const auditRateOk = createRateLimiter(10, 60000);
 const localLeads = []; const localEvents = []; const localErrors = [];
@@ -31,7 +32,7 @@ const server = http.createServer((req, res) => {
     return res.end(reportHtml);
   }
   if (req.method === 'GET' && url.pathname === '/health') {
-    return json({ ok: true, service: 'fenbig-audit', leadsConfigured: true, paywallMode: mode(), nebiusConfigured: Boolean(process.env.NEBIUS_API_KEY) });
+    return json({ ok: true, service: 'fenbig-audit', leadsConfigured: true, paywallMode: mode(), nebiusConfigured: Boolean(process.env.NEBIUS_API_KEY), luxorConfigured: luxorConfigured() });
   }
   if (req.method === 'GET' && url.pathname === '/api/config') {
     return json(paypalConfig(process.env.PAYPAL_AUDIT_LINK, process.env.PAYPAL_AUDIT_PRICE_USD));
@@ -59,6 +60,12 @@ const server = http.createServer((req, res) => {
         result.fixFile = result.fixFileLocked ? previewFixFile(result) : fixFile(result);
         result.reportPath = reportPath(input);
         if (process.env.NEBIUS_API_KEY) result.explanation = await explainGaps(result, {});
+        // Luxor Sandbox check runs inside a disposable VM (Node host only).
+        // Opt-in per request (luxorCheck:true) or for every audit with
+        // LUXOR_AUDIT=1, since each run boots a VM. Score never depends on it.
+        if (luxorConfigured() && (input.luxorCheck === true || process.env.LUXOR_AUDIT === '1')) {
+          result.luxor = await runLuxorCheck({ website: result.website || input.website });
+        }
         localLeads.push({ ts: new Date().toISOString(), source: 'web', shopName: result.shopName, trade: result.trade, website: result.website, phone: result.phone, score: result.score });
         localEvents.push({ ts: new Date().toISOString(), type: 'audit', trade: result.trade, score: result.score });
         result.leadId = 'local-' + localLeads.length;

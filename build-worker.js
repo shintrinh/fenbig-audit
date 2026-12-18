@@ -67,7 +67,7 @@ export default {
       return new Response(REPORT_HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
     }
     if (request.method === 'GET' && url.pathname === '/health') {
-      return Response.json({ ok: true, service: 'fenbig-audit', linqConfigured: Boolean(env && env.LINQ_API_KEY && env.LINQ_WEBHOOK_SECRET), leadsConfigured: Boolean(env && env.LEADS), paywallMode: paywallMode(env && env.PAYWALL_MODE), nebiusConfigured: Boolean((env && env.NEBIUS_API_KEY) || request.headers.get('x-fenbig-nebius-key')) });
+      return Response.json({ ok: true, service: 'fenbig-audit', linqConfigured: Boolean(env && env.LINQ_API_KEY && env.LINQ_WEBHOOK_SECRET), leadsConfigured: Boolean(env && env.LEADS), paywallMode: paywallMode(env && env.PAYWALL_MODE), nebiusConfigured: Boolean((env && env.NEBIUS_API_KEY) || request.headers.get('x-fenbig-nebius-key')), luxorConfigured: Boolean(env && env.LUXOR_API_KEY && (String(env.LUXOR_API_KEY).startsWith('lx_') || String(env.LUXOR_API_KEY).startsWith('tk_'))) });
     }
     if (url.pathname === '/webhooks/linq') {
       const configured = Boolean(env && env.LINQ_API_KEY && env.LINQ_WEBHOOK_SECRET);
