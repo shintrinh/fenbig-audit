@@ -44,14 +44,19 @@ node server.js            # http://localhost:3210  (PORT env to change)
 npm test                  # audit + linq + nebius + luxor test suites
 ```
 
-Routes: `GET /` landing · `GET /report?...` shareable full report (re-runs
-the audit live from the link params, never a stored score) ·
-`POST /api/audit` JSON in/out · `GET /api/config` · `GET /health` and
-`GET /api/health` (same payload) · `GET /api/turns` redacted 5-turn
-transcript of the real 15/12/2026 Linq test thread (no PII) ·
-`POST /api/brain` `{"message":"AUDIT Hello Nails 128"}` → `{reply}` from
-the same Linq brain (keyword classification + audit engine, no send, no
-persistence) so the texting loop can be tried over HTTP.
+Routes live today: `GET /` landing · `GET /report?...` shareable full report
+(re-runs the audit live from the link params, never a stored score) ·
+`POST /api/audit` JSON in/out · `GET /api/config` · `GET /health`
+(`linqConfigured` / `nebiusConfigured` / `luxorConfigured`).
+
+In this repo, pending the next Worker deploy (not live yet — they 404 on
+audit.fenbig.com until deployed): `GET /api/health` (same payload as
+`/health`) · `GET /api/turns` redacted 5-turn transcript of the real
+15/12/2026 Linq test thread (no PII) · `POST /api/brain`
+`{"message":"AUDIT Hello Nails 128"}` → `{reply}` from the same Linq brain
+(keyword classification + audit engine, no send, no persistence) so the
+texting loop can be tried over HTTP. Run `node server.js` locally to try
+them today.
 
 ## Deploy the Cloudflare Worker
 
@@ -120,7 +125,17 @@ Worker secret, `/health` reports `nebiusConfigured:true`, and a real
 audit returns `explanation.source: "nebius"` with model
 `openai/gpt-oss-120b`. Captured proof:
 [`samples/nebius-hello-nails-128.json`](samples/nebius-hello-nails-128.json)
-(no key or lead ID stored). Mocked tests: `nebius.test.js`, 7/7.
+(no key or lead ID stored). Mocked tests: `nebius.test.js`, 10/10.
+
+Each live explanation also returns measured badge fields —
+`explanation: {source, model, text, latencyMs, completionTokens,
+tokensPerSec}` — where `latencyMs` is the wall time of that Token
+Factory call and `tokensPerSec` is the response's
+`usage.completion_tokens` over that latency (`null` when the API
+returns no usage; nothing is hardcoded or estimated). The landing and
+report pages render them as an "Explained by Nebius Token Factory ·
+model · latency · tok/s" badge under the explanation. In this repo
+pending the next Worker deploy, same as `/api/turns` above.
 
 ### Luxor Sandbox
 
@@ -148,12 +163,15 @@ LUXOR_API_KEY=lx_... node luxor-proof.mjs https://www.greatclips.com "Great Clip
 ```
 
 `samples/luxor-proof.example.json` shows the proof shape — it is a
-template, not evidence. Mocked tests: `luxor.test.js`.
+template, not evidence. Mocked tests: `luxor.test.js` 15/15.
 
-**Status:** code + tests ready 18/12/2026; workspace created and API key
-issued (Shipmas event credits, no card). Real proof capture is one
-command above once the key is placed in the environment — the key is
-never committed, logged, or returned by the API.
+**Status: real proof captured 18/12/2026** — session
+`01a28960-8fa8-7363-a1a8-c9f59d926696`, exit code 0, latency 2,079 ms,
+audit engine cloned into the VM scored Hello Nails 128 at 3/100
+(provisional, 6 measured / 4 pending). Evidence:
+`samples/luxor-proof.json` in this repo (no key stored; the key is never
+committed, logged, or returned by the API). Live `/health` reports
+`luxorConfigured:true`.
 
 ### Linq (iMessage)
 
@@ -190,17 +208,19 @@ never cold-text. Audit/trial leads are stored in the `LEADS` KV.
 | `public/index.html`, `public/report.html` | Landing + full report page |
 | `build-worker.js` | Generates `worker/worker.js` from the sources above |
 | `audit.test.js`, `linq.test.js`, `nebius.test.js`, `luxor.test.js` | No-network test suites |
-| `samples/` | Real runs: Hello Nails 128, Great Clips, fix-file sample, captured Nebius explanation proof |
+| `samples/` | Real runs: Hello Nails 128, Great Clips, fix-file sample, captured Nebius explanation proof, Luxor proof run |
 
-## Verification status (16/12/2026)
+## Verification status (18/12/2026)
 
 - Live: https://audit.fenbig.com — `/health` reports
   `linqConfigured:true`, `leadsConfigured:true`,
-  `nebiusConfigured:true`, `paywallMode:"demo"`.
+  `nebiusConfigured:true`, `luxorConfigured:true`, `paywallMode:"demo"`.
+- Luxor proof run 18/12/2026: session `01a28960-8fa8-7363-a1a8-c9f59d926696`,
+  exit 0, 2,079 ms (`samples/luxor-proof.json`).
 - Hello Nails 128 audit: **3/100 provisional**, 6 measured / 4 pending.
 - Tests: audit 29/29, Linq 12/12 (including the 16/12 automated
   shortcode/boilerplate guard and the 18/12 redacted-turns/brain proof
-  surface), Nebius mocked 7/7.
+  surface), Nebius mocked 10/10, Luxor mocked 15/15.
 - HVAC inbound-first invite result at 16/12 check: 0/20 shops texted
   AUDIT yet; no cold texting.
 

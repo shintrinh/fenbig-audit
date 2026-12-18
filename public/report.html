@@ -31,6 +31,8 @@
   button.paypal-disabled { background: #c9d4de; color: #4a5a68; cursor: not-allowed; }
   button.secondary { width: 100%; padding: 14px; font-size: 16px; font-weight: 700; color: #0b6e4f; background: #e8f4ef; border: 1px solid #0b6e4f; border-radius: 12px; margin-top: 12px; cursor: pointer; min-height: 52px; }
   .note { color: #4a5a68; font-size: 14px; }
+  .explain { line-height: 1.55; white-space: pre-line; }
+  .badge { display: inline-block; background: #e8f4ef; color: #0b6e4f; border: 1px solid #bfe3d2; border-radius: 999px; padding: 6px 11px; font-size: 12.5px; font-weight: 700; margin-top: 12px; overflow-wrap: anywhere; }
   .err { color: #b00020; font-weight: 600; }
   @media print { body { background: #fff; } .noprint { display: none !important; } .card { border: 0; padding: 8px 0; } }
 </style>
@@ -58,6 +60,12 @@
     <div class="card">
       <h2>Your 3 biggest gaps</h2>
       <div id="gaps"></div>
+    </div>
+
+    <div class="card" id="explain-card" style="display:none">
+      <h2>What this means for your shop</h2>
+      <div class="explain" id="explain"></div>
+      <div id="explain-badge"></div>
     </div>
 
     <div class="card">
@@ -139,6 +147,17 @@ async function renderPaypal() {
       const score = c.score === null ? '<span class="pending">waiting</span>' : c.score + '/10';
       return `<tr><td>${esc(c.name)}</td><td>${score}</td><td>${bar}</td><td>${esc(c.evidence)}<br><em>Fix: ${esc(c.fix)}</em></td></tr>`;
     }).join('');
+    const ex = d.explanation;
+    $('explain-card').style.display = ex && ex.text ? 'block' : 'none';
+    if (ex && ex.text) {
+      $('explain').textContent = ex.text;
+      const parts = ex.source === 'nebius'
+        ? ['Explained by Nebius Token Factory', ex.model,
+           typeof ex.latencyMs === 'number' ? ex.latencyMs + ' ms' : null,
+           typeof ex.tokensPerSec === 'number' ? ex.tokensPerSec + ' tok/s' : null].filter(Boolean)
+        : [];
+      $('explain-badge').innerHTML = parts.length ? `<span class="badge">${esc(parts.join(' · '))}</span>` : '';
+    }
     const waiting = d.checks.filter((c) => c.score === null);
     if (waiting.length) {
       $('waiting-card').style.display = 'block';

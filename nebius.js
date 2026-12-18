@@ -27,7 +27,7 @@ function fallbackText(result) {
   return lines.join('\n');
 }
 
-async function explainGaps(result, { apiKey, model, fetchImpl = fetch } = {}) {
+async function explainGaps(result, { apiKey, model, fetchImpl = fetch, nowImpl = Date.now } = {}) {
   const key = apiKey !== undefined ? apiKey : ((typeof process !== 'undefined' && process.env && process.env.NEBIUS_API_KEY) || '');
   const modelId = model || (typeof process !== 'undefined' && process.env && process.env.NEBIUS_MODEL) || DEFAULT_MODEL;
   if (!key) return { source: 'fallback', model: null, text: fallbackText(result) };
@@ -48,6 +48,7 @@ async function explainGaps(result, { apiKey, model, fetchImpl = fetch } = {}) {
   ].join('\n');
 
   try {
+    const startedAt = nowImpl();
     const res = await fetchImpl(`${NEBIUS_BASE_URL}/chat/completions`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
@@ -65,7 +66,16 @@ async function explainGaps(result, { apiKey, model, fetchImpl = fetch } = {}) {
     const data = await res.json();
     const text = data?.choices?.[0]?.message?.content?.trim();
     if (!text) throw new Error('Nebius returned no content');
-    return { source: 'nebius', model: modelId, text };
+    // Live badge metrics, measured on this call — never hardcoded.
+    // latencyMs: wall time of the Token Factory request. tokensPerSec:
+    // usage.completion_tokens from the API response over that latency;
+    // null when the API returns no usage (badge omits it, no guessing).
+    const latencyMs = Math.max(0, Math.round(nowImpl() - startedAt));
+    const completionTokens = Number(data?.usage?.completion_tokens) || null;
+    const tokensPerSec = completionTokens && latencyMs > 0
+      ? Math.round((completionTokens / (latencyMs / 1000)) * 10) / 10
+      : null;
+    return { source: 'nebius', model: data?.model || modelId, text, latencyMs, completionTokens, tokensPerSec };
   } catch (e) {
     return { source: 'fallback', model: modelId, error: String(e.message || e), text: fallbackText(result) };
   }

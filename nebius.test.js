@@ -19,15 +19,25 @@ const result = {
   let seen = null;
   const mockFetch = async (url, opts) => {
     seen = { url, opts, body: JSON.parse(opts.body) };
-    return { ok: true, json: async () => ({ choices: [{ message: { content: 'Plain-English explanation.' } }] }) };
+    return { ok: true, json: async () => ({ model: 'openai/gpt-oss-120b', choices: [{ message: { content: 'Plain-English explanation.' } }], usage: { completion_tokens: 50 } }) };
   };
-  const live = await explainGaps(result, { apiKey: 'test-key-placeholder', fetchImpl: mockFetch });
+  const clock = [1000, 2000];
+  const live = await explainGaps(result, { apiKey: 'test-key-placeholder', fetchImpl: mockFetch, nowImpl: () => clock.shift() });
   ok('nebius source + text', live.source === 'nebius' && live.text === 'Plain-English explanation.');
   ok('endpoint is Token Factory /v1/chat/completions',
     seen.url === 'https://api.tokenfactory.nebius.com/v1/chat/completions');
   ok('default model openai/gpt-oss-120b', seen.body.model === 'openai/gpt-oss-120b' && DEFAULT_MODEL === seen.body.model);
   ok('bearer auth header sent', seen.opts.headers.Authorization === 'Bearer test-key-placeholder');
   ok('prompt carries measured evidence only', seen.body.messages[1].content.includes('No website found.'));
+  ok('badge latencyMs measured from the call', live.latencyMs === 1000);
+  ok('badge tokensPerSec = completion_tokens / latency', live.completionTokens === 50 && live.tokensPerSec === 50);
+
+  // 2b. No usage in the API response -> tokensPerSec null, never invented.
+  const noUsage = await explainGaps(result, {
+    apiKey: 'test-key-placeholder',
+    fetchImpl: async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: 'Text.' } }] }) }),
+  });
+  ok('no usage = tokensPerSec null', noUsage.source === 'nebius' && noUsage.tokensPerSec === null && typeof noUsage.latencyMs === 'number');
 
   // 3. API error -> fallback, never breaks the audit.
   const failing = async () => ({ ok: false, status: 500, json: async () => ({}) });

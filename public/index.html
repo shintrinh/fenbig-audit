@@ -53,6 +53,8 @@ h2{font-size:21px;margin:2px 0 14px}
 a.paypal{background:var(--blue);margin-top:10px}
 button.secondary{background:#e8f4ef;color:var(--green);border:1.5px solid var(--green);margin-top:10px}
 .note{color:var(--mut);font-size:14px;line-height:1.45}
+.explain{line-height:1.55;white-space:pre-line}
+.badge{display:inline-block;background:#e8f4ef;color:var(--green);border:1px solid #bfe3d2;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700;margin-top:12px;overflow-wrap:anywhere}
 .err{color:#b91c1c;font-weight:700;min-height:20px}
 .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;color:var(--mut);font-size:13px;margin:14px 0}
 .trust b{display:block;color:var(--ink);font-size:15px}
@@ -110,6 +112,7 @@ button.secondary{background:#e8f4ef;color:var(--green);border:1.5px solid var(--
 <section class="card"><div class="scorewrap"><div class="ring" id="ring"><div class="ring-in"><div class="score"><span id="score">–</span><small>/100</small></div></div></div>
 <div><div class="band" id="band"></div><div class="prov" id="prov"></div></div></div></section>
 <section class="card"><h2>Your 3 biggest gaps</h2><div id="gaps"></div></section>
+<section class="card" id="explain-card" style="display:none"><h2>What this means for your shop</h2><div class="explain" id="explain"></div><div id="explain-badge"></div></section>
 <section class="card"><h2>All 10 checks</h2><div id="checks"></div></section>
 <section class="card"><h2>Fix it this week</h2>
 <button class="primary secondary" id="download" type="button">Download my fix file</button>
@@ -147,6 +150,10 @@ $('audit-form').addEventListener('submit',async e=>{e.preventDefault();const par
  $('prov').textContent=d.provisional?`Provisional — ${d.pendingCount} check(s) still waiting for your answers.`:'Complete score.';
  $('gaps').innerHTML=d.gaps.map(g=>`<div class="gap"><b>${esc(g.name)} — ${g.score}/10</b><p>${esc(g.evidence)}</p><p><strong>Fix:</strong> ${esc(g.fix)}</p></div>`).join('');
  $('checks').innerHTML=d.checks.map(c=>`<div class="check"><div class="n"><b>${esc(c.name)}</b><p>${esc(c.evidence)}</p></div><div class="s ${c.score===null?'wait':''}">${c.score===null?'waiting':c.score+'/10'}</div></div>`).join('');
+ const ex=d.explanation;$('explain-card').style.display=ex&&ex.text?'block':'none';
+ if(ex&&ex.text){$('explain').textContent=ex.text;
+  const parts=ex.source==='nebius'?['Explained by Nebius Token Factory',ex.model,typeof ex.latencyMs==='number'?ex.latencyMs+' ms':null,typeof ex.tokensPerSec==='number'?ex.tokensPerSec+' tok/s':null].filter(Boolean):[];
+  $('explain-badge').innerHTML=parts.length?`<span class="badge">${esc(parts.join(' · '))}</span>`:'';}
  if(d.reportPath)$('report-link').href=d.reportPath;renderPaypal();$('result').style.display='block';$('result').scrollIntoView({behavior:'smooth'});
  }catch(err){$('err').textContent='Something went wrong: '+err.message}finally{$('run').disabled=false;$('run').textContent='Check my shop — free'}});
 $('download').onclick=saveFix;
