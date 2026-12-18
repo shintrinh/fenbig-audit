@@ -36,6 +36,8 @@ button.primary:disabled{opacity:.55}
 .free{text-align:center;color:var(--mut);font-size:13px;margin:7px 0 0}
 .textalt{text-align:center;margin:16px 0;color:var(--mut);font-size:15px}
 .textalt a{color:var(--green);font-weight:800}
+.smscta{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:16px;background:var(--green);color:#fff;font-size:17px;font-weight:800;text-decoration:none;text-align:center;padding:14px;margin:0 0 8px}
+.smshint{text-align:center;color:var(--mut);font-size:14px;margin:0 0 14px}
 #result{display:none}
 .scorewrap{display:flex;gap:18px;align-items:center}
 .ring{--p:0;width:118px;height:118px;flex:0 0 118px;border-radius:50%;background:conic-gradient(var(--green2) calc(var(--p)*1%),#e5eee9 0);display:grid;place-items:center}
@@ -59,8 +61,13 @@ button.secondary{background:#e8f4ef;color:var(--green);border:1.5px solid var(--
 <div class="wrap">
 <header><div class="logo">F</div><div class="brand">FenBig Audit<small>audit.fenbig.com</small></div><div class="pill">FREE CHECK</div></header>
 <h1>Is your shop losing calls?</h1>
-<p class="sub">One tap. We check 10 things customers use to book — then show your score, 3 biggest gaps, and fixes you can use today.</p>
-<div class="trust"><div><b>60 sec</b>no signup</div><div><b>10 checks</b>real data</div><div><b>No guessing</b>waiting = waiting</div></div>
+<p class="sub">Paste your website and we auto-check it live — no long questionnaire. We scan what customers and booking tools can see, then only ask you the few things a website cannot tell us.</p>
+<a class="smscta" href="sms:+19496957943?&body=START">Text START to +1 (949) 695-7943</a>
+<p class="smshint">Prefer texting? Start there, then text AUDIT + your shop name for your score in-thread.</p>
+<div class="trust"><div><b>Auto-scan</b>your real website</div><div><b>60 sec</b>no signup</div><div><b>No guessing</b>waiting = waiting</div></div>
+<section class="card"><p class="step">What we check for you</p>
+<p class="hint" style="margin-top:0"><b>✓ Auto-checked from your website:</b> website reachable, phone number visible, online booking link, services &amp; prices listed, opening hours, mobile-friendly page, llms.txt / crawler access for booking tools.</p>
+<p class="hint"><b>Only you can tell us (optional, 2 taps):</b> calls unanswered each week, booking after hours, Google listing link. Skip them and those checks stay “waiting” — never guessed.</p></section>
 
 <form id="audit-form">
 <section class="card"><p class="step">1 · Tap your shop type</p>

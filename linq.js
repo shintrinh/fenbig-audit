@@ -116,7 +116,7 @@ function parseShopRequest(text) {
   if (classifyKeyword(raw)) return { shopName: '', website: '', trade: 'other' };
   const urlMatch = raw.match(/(https?:\/\/[^\s]+|(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+\.[a-z]{2,}(?:\/[^\s]*)?|(?:www\.)?[a-z0-9-]+\.[a-z]{2,}(?:\/[^\s]*)?)/i);
   const website = urlMatch ? urlMatch[1].replace(/[.,)]$/, '') : '';
-  let shopName = raw.replace(urlMatch ? urlMatch[0] : '', ' ')
+  let shopName = raw.replace(urlMatch ? urlMatch[0] : '', ' ').trim()
     .replace(/^(hi|hello|hey)[,!.\s]+/i, '')
     .replace(/^(my shop is|shop name is|audit( for)?|check|run (an? )?audit( for)?)[:\s]+/i, '')
     .replace(/\s+/g, ' ').replace(/^[-–—,.\s]+|[-–—,.\s]+$/g, '').trim();
@@ -218,8 +218,83 @@ async function handleInbound({ payload, runAudit, send, seenEventIds = new Set()
   return { action: 'audit-sent', chatId: inbound.chatId, from: inbound.from, text: inbound.text, shopName: shop.shopName, website: shop.website, trade: shop.trade, score: result.score, band: result.band };
 }
 
+// --- Shipmas proof surface (added 18/12/2026) -------------------------------
+// GET /api/turns serves this redacted transcript of the real Linq test
+// thread on 15/12/2026 (Asia/Saigon). Inbound texts, order and timestamps
+// are from the project log; bot replies are the exact formatter output
+// above for that audit (score/gaps match samples/hello-nails-128.json).
+// Tester phone numbers are redacted; the sandbox line is the public one
+// already printed on audit.fenbig.com. STOP got no reply by design.
+const HELLO_NAILS_RESULT = {
+  shopName: 'Hello Nails 128', score: 3, band: 'Not ready yet',
+  provisional: true, pendingCount: 4,
+  gaps: [
+    { name: 'Online booking', score: 0, evidence: 'No website — customers cannot book online at all.' },
+    { name: 'Opening hours clear', score: 0, evidence: 'No website — hours only exist on listings the shop may not control.' },
+    { name: 'Services and prices listed', score: 0, evidence: 'No website — no service list or prices for customers to check before calling.' },
+  ],
+};
+const REDACTED_TURNS = {
+  ok: true,
+  redacted: true,
+  label: 'Redacted transcript of the real Linq test thread, 15/12/2026 (Asia/Saigon). Tester phone numbers removed; no other PII. Bot reply texts are the formatter output for that audit; STOP intentionally received no reply.',
+  channel: 'Linq iMessage sandbox +1 (949) 695-7943',
+  date: '2026-12-15',
+  timezone: 'Asia/Saigon',
+  turns: [
+    {
+      n: 1, at: '09:51', from: 'tester (number redacted)', inbound: 'Activate',
+      outbound: ['Activated. You can now text [redacted] from your Linq sandbox number.'],
+      note: 'Linq sandbox activation reply (system message, not the audit bot).',
+    },
+    {
+      n: 2, at: '10:14', from: 'tester (number redacted)', inbound: 'AUDIT Hello Nails 128',
+      outbound: [formatScoreMessage(HELLO_NAILS_RESULT), formatReportMessage(HELLO_NAILS_RESULT)],
+      note: 'Real audit: 3/100 provisional, link only in the second message.',
+    },
+    {
+      n: 3, at: '10:18', from: 'tester (number redacted)', inbound: 'STOP',
+      outbound: [],
+      note: 'Opt-out honoured: no reply sent.',
+    },
+    {
+      n: 4, at: '10:20–10:21', from: 'tester (number redacted)', inbound: 'START',
+      outbound: [formatGreetingMessage()],
+      note: 'START and YES were tested in the 10:20–10:21 window.',
+    },
+    {
+      n: 5, at: '10:20–10:21', from: 'tester (number redacted)', inbound: 'YES',
+      outbound: [formatTrialLeadMessage()],
+      note: 'YES = free-trial lead, never parsed as a shop name.',
+    },
+  ],
+};
+
+// POST /api/brain tester: same brain as the Linq webhook (keyword
+// classification + parseShopRequest + runAudit + formatters) with no
+// send, no webhook and no persistence, so judges can try it over HTTP.
+async function brainReply({ message, runAudit }) {
+  const text = String(message || '').trim().slice(0, 500);
+  if (!text) throw new Error('message is required');
+  if (isOptOut(text)) return { ok: true, action: 'opted-out', reply: '', note: 'Opt-out honoured: the live loop sends nothing.' };
+  if (isAutomatedMessage(text)) return { ok: true, action: 'ignored', reply: '', note: 'Automated boilerplate is ignored by the live loop.' };
+  const keyword = classifyKeyword(text);
+  if (keyword === 'trial-yes') return { ok: true, action: 'trial-lead', reply: formatTrialLeadMessage() };
+  if (keyword === 'greeting') return { ok: true, action: 'greeting', reply: formatGreetingMessage() };
+  const shop = parseShopRequest(text);
+  if (!shop.shopName) {
+    return { ok: true, action: 'asked-shop-name', reply: 'Hi! Text us your shop name (and website if you have one) and we will run your free shop-readiness check right here.' };
+  }
+  const result = await runAudit({ shopName: shop.shopName, trade: shop.trade, website: shop.website });
+  return {
+    ok: true, action: 'audit-sent', shopName: shop.shopName, website: shop.website,
+    trade: shop.trade, score: result.score, band: result.band,
+    reply: formatScoreMessage(result) + '\n\n' + formatReportMessage(result),
+  };
+}
+
 module.exports = {
   LINQ_API, REPORT_URL, isOptOut, isAutomatedSender, isAutomatedMessage, classifyKeyword, parseInbound, parseShopRequest,
   formatScoreMessage, formatReportMessage, formatTrialLeadMessage, formatGreetingMessage,
-  sendText, verifySignature, handleInbound,
+  sendText, verifySignature, handleInbound, REDACTED_TURNS, brainReply,
 };

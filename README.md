@@ -46,7 +46,12 @@ npm test                  # audit + linq + nebius + luxor test suites
 
 Routes: `GET /` landing · `GET /report?...` shareable full report (re-runs
 the audit live from the link params, never a stored score) ·
-`POST /api/audit` JSON in/out · `GET /api/config` · `GET /health`.
+`POST /api/audit` JSON in/out · `GET /api/config` · `GET /health` and
+`GET /api/health` (same payload) · `GET /api/turns` redacted 5-turn
+transcript of the real 15/12/2026 Linq test thread (no PII) ·
+`POST /api/brain` `{"message":"AUDIT Hello Nails 128"}` → `{reply}` from
+the same Linq brain (keyword classification + audit engine, no send, no
+persistence) so the texting loop can be tried over HTTP.
 
 ## Deploy the Cloudflare Worker
 
@@ -193,8 +198,9 @@ never cold-text. Audit/trial leads are stored in the `LEADS` KV.
   `linqConfigured:true`, `leadsConfigured:true`,
   `nebiusConfigured:true`, `paywallMode:"demo"`.
 - Hello Nails 128 audit: **3/100 provisional**, 6 measured / 4 pending.
-- Tests: audit 29/29, Linq 10/10 (including the 16/12 automated
-  shortcode/boilerplate guard), Nebius mocked 7/7.
+- Tests: audit 29/29, Linq 12/12 (including the 16/12 automated
+  shortcode/boilerplate guard and the 18/12 redacted-turns/brain proof
+  surface), Nebius mocked 7/7.
 - HVAC inbound-first invite result at 16/12 check: 0/20 shops texted
   AUDIT yet; no cold texting.
 

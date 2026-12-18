@@ -66,8 +66,23 @@ export default {
     if (request.method === 'GET' && url.pathname === '/report') {
       return new Response(REPORT_HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
     }
-    if (request.method === 'GET' && url.pathname === '/health') {
-      return Response.json({ ok: true, service: 'fenbig-audit', linqConfigured: Boolean(env && env.LINQ_API_KEY && env.LINQ_WEBHOOK_SECRET), leadsConfigured: Boolean(env && env.LEADS), paywallMode: paywallMode(env && env.PAYWALL_MODE), nebiusConfigured: Boolean((env && env.NEBIUS_API_KEY) || request.headers.get('x-fenbig-nebius-key')), luxorConfigured: Boolean(env && env.LUXOR_API_KEY && (String(env.LUXOR_API_KEY).startsWith('lx_') || String(env.LUXOR_API_KEY).startsWith('tk_'))) });
+    if (request.method === 'GET' && (url.pathname === '/health' || url.pathname === '/api/health')) {
+      return Response.json({ ok: true, service: 'fenbig-audit', linqConfigured: Boolean(env && env.LINQ_API_KEY && env.LINQ_WEBHOOK_SECRET), leadsConfigured: Boolean(env && env.LEADS), paywallMode: paywallMode(env && env.PAYWALL_MODE), nebiusConfigured: Boolean((env && env.NEBIUS_API_KEY) || request.headers.get('x-fenbig-nebius-key')), luxorConfigured: Boolean(env && env.LUXOR_API_KEY && (String(env.LUXOR_API_KEY).startsWith('lx_') || String(env.LUXOR_API_KEY).startsWith('tk_'))), proof: { turns: '/api/turns', brain: '/api/brain' } });
+    }
+    if (request.method === 'GET' && url.pathname === '/api/turns') {
+      return Response.json(REDACTED_TURNS);
+    }
+    if (request.method === 'POST' && url.pathname === '/api/brain') {
+      if (!auditRateOk(request.headers.get('cf-connecting-ip') || 'unknown')) {
+        return Response.json({ error: 'too many requests, please wait a minute' }, { status: 429, headers: { 'Retry-After': '60' } });
+      }
+      try {
+        const input = await request.json();
+        if (!String(input.message || '').trim()) return Response.json({ error: 'message is required' }, { status: 400 });
+        return Response.json(await brainReply({ message: input.message, runAudit }));
+      } catch (e) {
+        return Response.json({ error: String(e.message || e) }, { status: 500 });
+      }
     }
     if (url.pathname === '/webhooks/linq') {
       const configured = Boolean(env && env.LINQ_API_KEY && env.LINQ_WEBHOOK_SECRET);

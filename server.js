@@ -8,6 +8,7 @@ const { runAudit } = require('./engine');
 const { fixFile, previewFixFile } = require('./fixes');
 const { explainGaps } = require('./nebius');
 const { luxorConfigured, runLuxorCheck } = require('./luxor');
+const { REDACTED_TURNS, brainReply } = require('./linq');
 const { paypalConfig, reportPath, createRateLimiter, paywallMode, unlockCodeValid } = require('./config');
 const auditRateOk = createRateLimiter(10, 60000);
 const localLeads = []; const localEvents = []; const localErrors = [];
@@ -31,8 +32,26 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     return res.end(reportHtml);
   }
-  if (req.method === 'GET' && url.pathname === '/health') {
-    return json({ ok: true, service: 'fenbig-audit', leadsConfigured: true, paywallMode: mode(), nebiusConfigured: Boolean(process.env.NEBIUS_API_KEY), luxorConfigured: luxorConfigured() });
+  if (req.method === 'GET' && (url.pathname === '/health' || url.pathname === '/api/health')) {
+    return json({ ok: true, service: 'fenbig-audit', leadsConfigured: true, paywallMode: mode(), nebiusConfigured: Boolean(process.env.NEBIUS_API_KEY), luxorConfigured: luxorConfigured(), proof: { turns: '/api/turns', brain: '/api/brain' } });
+  }
+  if (req.method === 'GET' && url.pathname === '/api/turns') {
+    return json(REDACTED_TURNS);
+  }
+  if (req.method === 'POST' && url.pathname === '/api/brain') {
+    if (!auditRateOk(req.socket.remoteAddress)) return json({ error: 'too many requests, please wait a minute' }, 429);
+    let body = '';
+    req.on('data', (c) => { body += c; if (body.length > 65536) req.destroy(); });
+    req.on('end', async () => {
+      try {
+        const input = JSON.parse(body || '{}');
+        if (!String(input.message || '').trim()) return json({ error: 'message is required' }, 400);
+        json(await brainReply({ message: input.message, runAudit }));
+      } catch (e) {
+        json({ error: String(e.message || e) }, 500);
+      }
+    });
+    return;
   }
   if (req.method === 'GET' && url.pathname === '/api/config') {
     return json(paypalConfig(process.env.PAYPAL_AUDIT_LINK, process.env.PAYPAL_AUDIT_PRICE_USD));

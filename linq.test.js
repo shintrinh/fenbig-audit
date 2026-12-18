@@ -58,6 +58,7 @@ const evt = (text, id = 'evt_1', extra = {}) => ({
     linq.parseShopRequest('Hi, audit for BrightSmile Dental brightsmile.example.com'),
     { shopName: 'BrightSmile Dental', website: 'brightsmile.example.com', trade: 'dental' });
   assert.strictEqual(linq.parseShopRequest('FixIt HVAC').trade, 'hvac');
+  assert.strictEqual(linq.parseShopRequest('AUDIT Hello Nails 128').shopName, 'Hello Nails 128');
   ok('shop name / website / trade parsing');
 
   // 5. Empty text asks for shop name instead of auditing nothing
@@ -161,5 +162,37 @@ const evt = (text, id = 'evt_1', extra = {}) => ({
   assert.strictEqual(linq.isAutomatedSender('CHICOS'), true);
   ok('shortcode/automated boilerplate ignored, no auto-reply loop');
 
-  console.log(`\n${passed}/10 PASS`);
+  // 11. Redacted proof turns: real 15/12 thread, 5 turns, no PII.
+  const turns = linq.REDACTED_TURNS;
+  assert.strictEqual(turns.redacted, true);
+  assert.ok(/redacted/i.test(turns.label));
+  assert.strictEqual(turns.turns.length, 5);
+  assert.deepStrictEqual(turns.turns.map((t) => t.inbound),
+    ['Activate', 'AUDIT Hello Nails 128', 'STOP', 'START', 'YES']);
+  assert.ok(turns.turns[1].outbound[0].includes('3/100'));
+  assert.ok(!/https?:\/\//.test(turns.turns[1].outbound[0]), 'score msg link-free');
+  assert.ok(turns.turns[1].outbound[1].includes('audit.fenbig.com'));
+  assert.deepStrictEqual(turns.turns[2].outbound, [], 'STOP got no reply');
+  const turnsJson = JSON.stringify(turns);
+  assert.ok(!/929/.test(turnsJson), 'tester number must be redacted');
+  assert.ok(!/@/.test(turnsJson), 'no email/PII in turns');
+  ok('redacted 5-turn proof transcript (15/12, no PII, STOP silent)');
+
+  // 12. /api/brain tester brain: same classification + audit, no send.
+  const bStart = await linq.brainReply({ message: 'START', runAudit: noAudit });
+  assert.strictEqual(bStart.action, 'greeting');
+  assert.ok(/AUDIT \+ your shop name/.test(bStart.reply));
+  const bAudit = await linq.brainReply({ message: 'AUDIT Hello Nails 128', runAudit });
+  assert.strictEqual(bAudit.action, 'audit-sent');
+  assert.strictEqual(bAudit.score, 3);
+  assert.ok(bAudit.reply.includes('3/100') && bAudit.reply.includes('audit.fenbig.com'));
+  const bYes = await linq.brainReply({ message: 'YES', runAudit: noAudit });
+  assert.strictEqual(bYes.action, 'trial-lead');
+  const bStop = await linq.brainReply({ message: 'STOP', runAudit: noAudit });
+  assert.strictEqual(bStop.action, 'opted-out');
+  assert.strictEqual(bStop.reply, '');
+  await assert.rejects(() => linq.brainReply({ message: '  ', runAudit }), /message is required/);
+  ok('brainReply tester (START/AUDIT/YES/STOP, empty rejected)');
+
+  console.log(`\n${passed}/12 PASS`);
 })().catch((e) => { console.error('FAIL', e); process.exit(1); });
