@@ -1,0 +1,28 @@
+{
+  "source": "luxor",
+  "ranAt": "2026-12-18T13:38:57.081Z",
+  "sessionId": "01a28960-8fa8-7363-a1a8-c9f59d926696",
+  "exitCode": 0,
+  "latencyMs": 2079,
+  "website": "",
+  "audit": {
+    "shopName": "Hello Nails 128",
+    "website": null,
+    "score": 3,
+    "band": "Not ready yet",
+    "provisional": true,
+    "measuredCount": 6,
+    "pendingCount": 4,
+    "gaps": [
+      "Online booking",
+      "Opening hours clear",
+      "Services and prices listed"
+    ]
+  },
+  "vmOutputTail": [
+    "{\"shopName\":\"Hello Nails 128\",\"website\":null,\"score\":3,\"band\":\"Not ready yet\",\"provisional\":true,\"measuredCount\":6,\"pendingCount\":4,\"gaps\":[\"Online booking\",\"Opening hours clear\",\"Services and prices listed\"]}",
+    "no website (real shop case)",
+    "fenbig-audit-proof",
+    "Linux 6.18.67"
+  ]
+}

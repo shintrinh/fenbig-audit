@@ -25,7 +25,7 @@ if (!apiKey.startsWith('lx_') && !apiKey.startsWith('tk_')) {
   process.exit(2);
 }
 
-const website = process.argv[2] || 'https://www.greatclips.com';
+const website = process.argv[2] === 'none' ? '' : (process.argv[2] || 'https://www.greatclips.com');
 const shopName = process.argv[3] || 'Great Clips';
 const q = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
 
@@ -55,7 +55,7 @@ try {
     'git clone --depth 1 https://github.com/shintrinh/fenbig-audit.git',
     'cd fenbig-audit',
     `node -e "require('./engine').runAudit({shopName:${q(shopName)},trade:'other',website:${q(website)}}).then(r=>console.log(JSON.stringify({shopName:r.shopName,website:r.website,score:r.score,band:r.band,provisional:r.provisional,measuredCount:r.measuredCount,pendingCount:r.pendingCount,gaps:r.gaps.map(g=>g.name)})))"`,
-    `curl -sL -o /dev/null --max-time 15 -w "llms.txt status: %{http_code}\\n" ${q(new URL(website).origin + '/llms.txt')} || true`,
+    website ? `curl -sL -o /dev/null --max-time 15 -w "llms.txt status: %{http_code}\\n" ${q(new URL(website).origin + '/llms.txt')} || true` : 'echo "no website (real shop case)"',
     'hostname; uname -sr',
   ].join('\n');
 
